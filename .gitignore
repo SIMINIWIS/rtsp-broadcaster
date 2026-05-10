@@ -1,0 +1,29 @@
+target/
+**/build/**
+out/
+.gradle/
+.env
+**/.DS_Store
+
+captures/
+.externalNativeBuild
+.cxx
+local.properties
+
+
+.idea
+*.iws
+*.iml
+*.ipr
+
+gradle.properties
+.sdkmanrc
+
+
+# Keystore / signing files (NEVER commit these)
+*.jks
+*.keystore
+keystore.properties
+
+# OS files
+Thumbs.db
