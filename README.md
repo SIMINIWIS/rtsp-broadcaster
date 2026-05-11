@@ -7,13 +7,6 @@ Due to ffmpeg-kit library became archived, you need to clone the
 ffmpeg-kit repository and build the library yourself and place the .aar
 int the lib directory.
 
-# Requirements
-
-This project is built using the following versions of the tools
-java=21.0.8-tem
-gradle=8.13
-kotlin=2.0.21
-
 ## Usage
 
 1. Clone the repository and open it in Android Studio.
@@ -21,3 +14,23 @@ kotlin=2.0.21
 3. Run the app on your Android device.
 4. Enter the RTSP URL of your IP camera and the YouTube stream key.
 5. Click the "Start Streaming" button to start streaming to YouTube.
+
+## Licensing & Architecture Notes
+
+This project wraps [FFmpegKit](https://github.com/arthenica/ffmpeg-kit) to handle the network
+routing of the stream.
+
+Because this application relies entirely on stream multiplexing (`-c copy`) to route the raw video
+bytes from RTSP directly to RTMP, it **does not** perform any software video encoding or decoding.
+
+As a result, when building the FFmpeg dependency for this project, you should use the `min` build
+configuration:
+
+* **No GPL Components:** Built without `--enable-gpl`. The underlying FFmpeg library remains under
+  the more relaxed **LGPL v3.0**.
+* **No Patent Encumbrances:** Built without external video encoders like `libx264` or `libx265`,
+  entirely avoiding MPEG-LA software patent distributions.
+
+**Recommended build command:**
+
+`./android.sh --disable-arm-v7a --disable-x86 --disable-x86-64`
