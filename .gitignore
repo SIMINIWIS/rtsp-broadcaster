@@ -27,3 +27,6 @@ keystore.properties
 
 # OS files
 Thumbs.db
+
+# copyright
+*.aar
