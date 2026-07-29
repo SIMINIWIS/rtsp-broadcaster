@@ -56,23 +56,23 @@ fun RtspPlayerScreen() {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            val canPlay = rtspUrl.startsWith("rtsp://") && rtspUrl.length > 7
+
             Button(
                 onClick = {
-                    errorMessage = null
-                    playRequested = true
+                    if (playRequested) {
+                        // Stop
+                        playRequested = false
+                    } else {
+                        // Play
+                        errorMessage = null
+                        playRequested = true
+                    }
                 },
-                enabled = rtspUrl.startsWith("rtsp://") && rtspUrl.length > 7,
-                modifier = Modifier.weight(1f)
+                enabled = if (playRequested) true else canPlay,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Play")
-            }
-            if (playRequested) {
-                OutlinedButton(
-                    onClick = { playRequested = false },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Stop")
-                }
+                Text(if (playRequested) "Stop" else "Play")
             }
         }
         errorMessage?.let {
