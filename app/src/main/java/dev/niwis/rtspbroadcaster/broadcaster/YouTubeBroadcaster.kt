@@ -15,7 +15,7 @@ import android.os.Looper
 fun YouTubeBroadcaster(cameraRtspUrl: String) {
     var streamKey by remember { mutableStateOf("") }
     var isStreaming by remember { mutableStateOf(false) }
-    var activeSession by remember { mutableStateOf<FFmpegSession?>(null) }  // ADD THIS
+    var activeSession by remember { mutableStateOf<FFmpegSession?>(null) }
 
     Column(modifier = Modifier.padding(16.dp)) {
         OutlinedTextField(
@@ -35,13 +35,13 @@ fun YouTubeBroadcaster(cameraRtspUrl: String) {
                     val rtmpUrl = "rtmp://a.rtmp.youtube.com/live2/$streamKey"
                     val command = "-i $cameraRtspUrl -c copy -f flv $rtmpUrl"
 
-                    val session = FFmpegKit.executeAsync(command) { _ ->  // STORE SESSION
+                    val session = FFmpegKit.executeAsync(command) { _ ->
                         Handler(Looper.getMainLooper()).post {
                             isStreaming = false
                             activeSession = null
                         }
                     }
-                    activeSession = session  // ADD THIS
+                    activeSession = session
                 }
             },
             enabled = !isStreaming && streamKey.isNotBlank(),
@@ -50,7 +50,6 @@ fun YouTubeBroadcaster(cameraRtspUrl: String) {
             Text(if (isStreaming) "Streaming to YouTube..." else "Start Broadcast")
         }
 
-        // ADD THIS BLOCK ↓
         if (isStreaming) {
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
@@ -64,6 +63,5 @@ fun YouTubeBroadcaster(cameraRtspUrl: String) {
                 Text("Stop Broadcast")
             }
         }
-        // ADD THIS BLOCK ↑
     }
 }

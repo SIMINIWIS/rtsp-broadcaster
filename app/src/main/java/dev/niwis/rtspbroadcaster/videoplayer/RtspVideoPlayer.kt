@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +21,7 @@ import androidx.media3.ui.PlayerView
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
-fun RtspVideoPlayer(rtspUrl: String, onError: () -> Unit) {
+fun RtspVideoPlayer(rtspUrl: String, isMuted: Boolean = false, onError: () -> Unit) {
     val context = LocalContext.current
 
     val exoPlayer = remember(rtspUrl) {
@@ -29,12 +30,17 @@ fun RtspVideoPlayer(rtspUrl: String, onError: () -> Unit) {
             setMediaItem(mediaItem)
             prepare()
             playWhenReady = true
+            volume = if (isMuted) 0f else 1f
             addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
                     onError()
                 }
             })
         }
+    }
+
+    LaunchedEffect(isMuted) {
+        exoPlayer.volume = if (isMuted) 0f else 1f
     }
 
     Box(

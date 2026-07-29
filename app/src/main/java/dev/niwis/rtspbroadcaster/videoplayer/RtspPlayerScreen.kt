@@ -29,6 +29,7 @@ fun RtspPlayerScreen() {
     var rtspUrl by remember { mutableStateOf("rtsp://") }
     var playRequested by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var muted by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -56,22 +57,29 @@ fun RtspPlayerScreen() {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            val canPlay = rtspUrl.startsWith("rtsp://") && rtspUrl.length > 7
+
             Button(
                 onClick = {
-                    errorMessage = null
-                    playRequested = true
+                    if (playRequested) {
+                        playRequested = false
+                    } else {
+                        errorMessage = null
+                        playRequested = true
+                    }
                 },
-                enabled = rtspUrl.startsWith("rtsp://") && rtspUrl.length > 7,
+                enabled = if (playRequested) true else canPlay,
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Play")
+                Text(if (playRequested) "Stop" else "Play")
             }
+
             if (playRequested) {
                 OutlinedButton(
-                    onClick = { playRequested = false },
+                    onClick = { muted = !muted },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Stop")
+                    Text(if (muted) "Unmute" else "Mute")
                 }
             }
         }
@@ -83,6 +91,7 @@ fun RtspPlayerScreen() {
         if (playRequested) {
             RtspVideoPlayer(
                 rtspUrl = rtspUrl,
+                isMuted = muted,
                 onError = {
                     errorMessage = "Failed to play stream. Check the URL and network connection."
                     playRequested = false
