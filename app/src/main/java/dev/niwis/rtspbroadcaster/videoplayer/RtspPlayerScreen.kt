@@ -25,7 +25,7 @@ import dev.niwis.rtspbroadcaster.broadcaster.YouTubeBroadcaster
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RtspPlayerScreen() {
+fun RtspPlayerScreen(rtspUrl: String? = null) {
     var rtspUrl by remember { mutableStateOf("rtsp://") }
     var playRequested by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
