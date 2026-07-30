@@ -108,19 +108,25 @@ fun CameraFinderScreen(onCameraSelected: (String) -> Unit) {
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(foundCameras) { rawIpAddress ->
+
+                var isResolving by remember { mutableStateOf(false) }
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
                         .clickable {
-                            // Launch a background coroutine to resolve the actual URL
-                            coroutineScope.launch {
-                                // Fallback to the raw IP if the resolution fails
-                                val resolvedUrl =
-                                    OnvifResolver.resolveRtspUrl(rawIpAddress) ?: rawIpAddress
+                            if (isResolving) return@clickable
 
-                                manualInputUrl = resolvedUrl
-                                clipboardManager.setText(AnnotatedString(resolvedUrl))
+                            isResolving = true
+                            coroutineScope.launch {
+                                val resolvedUrl = OnvifResolver.resolveRtspUrl(rawIpAddress)
+
+                                val finalUrl = resolvedUrl ?: rawIpAddress
+
+                                manualInputUrl = finalUrl
+                                clipboardManager.setText(AnnotatedString(finalUrl))
+                                isResolving = false
                             }
                         }
                 ) {
@@ -130,9 +136,9 @@ fun CameraFinderScreen(onCameraSelected: (String) -> Unit) {
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Text(
-                            text = "Tap to resolve RTSP URL",
+                            text = if (isResolving) "Fetching URL from camera..." else "Tap to resolve RTSP URL",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (isResolving) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
