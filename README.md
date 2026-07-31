@@ -1,71 +1,49 @@
-[//]: # (# rtsp-broadcaster)
+# rtsp-broadcaster
 
-[//]: # ()
+This is a simple rtsp broadcaster that can be used to stream videos
 
-[//]: # (This is a simple rtsp broadcaster that can be used to stream videos)
+from IP camera (security camera) in the local Wi-Fi network to YouTube.
 
-[//]: # (from IP camera &#40;security camera&#41; in the local Wi-Fi network to YouTube.)
+Due to ffmpeg-kit library became archived, you need to clone the
 
-[//]: # ()
+ffmpeg-kit repository and build the library yourself and place the .aar
 
-[//]: # (Due to ffmpeg-kit library became archived, you need to clone the)
+int the lib directory.
 
-[//]: # (ffmpeg-kit repository and build the library yourself and place the .aar)
+## Usage
 
-[//]: # (int the lib directory.)
+1. Clone the repository and open it in Android Studio.
 
-[//]: # ()
+2. Build the ffmpeg-kit library and place the .aar file in the lib directory
 
-[//]: # (## Usage)
+3. Run the app on your Android device.
 
-[//]: # ()
+4. Enter the RTSP URL of your IP camera and the YouTube stream key.
 
-[//]: # (1. Clone the repository and open it in Android Studio.)
+5. Click the "Start Streaming" button to start streaming to YouTube.
 
-[//]: # (2. Build the ffmpeg-kit library and place the .aar file in the lib directory)
+## Licensing & Architecture Notes
 
-[//]: # (3. Run the app on your Android device.)
+This project wraps [FFmpegKit](https://github.com/arthenica/ffmpeg-kit) to handle the network
 
-[//]: # (4. Enter the RTSP URL of your IP camera and the YouTube stream key.)
+routing of the stream.
 
-[//]: # (5. Click the "Start Streaming" button to start streaming to YouTube.)
+Because this application relies entirely on stream multiplexing (`-c copy`) to route the raw video
 
-[//]: # ()
+bytes from RTSP directly to RTMP, it **does not** perform any software video encoding or decoding.
 
-[//]: # (## Licensing & Architecture Notes)
+As a result, when building the FFmpeg dependency for this project, you should use the `min` build
 
-[//]: # ()
+configuration:
 
-[//]: # (This project wraps [FFmpegKit]&#40;https://github.com/arthenica/ffmpeg-kit&#41; to handle the network)
+* **No GPL Components:** Built without `--enable-gpl`. The underlying FFmpeg library remains under
 
-[//]: # (routing of the stream.)
+  the more relaxed **LGPL v3.0**.
 
-[//]: # ()
+* **No Patent Encumbrances:** Built without external video encoders like `libx264` or `libx265`,
 
-[//]: # (Because this application relies entirely on stream multiplexing &#40;`-c copy`&#41; to route the raw video)
+  entirely avoiding MPEG-LA software patent distributions.
 
-[//]: # (bytes from RTSP directly to RTMP, it **does not** perform any software video encoding or decoding.)
+**Recommended build command:**
 
-[//]: # ()
-
-[//]: # (As a result, when building the FFmpeg dependency for this project, you should use the `min` build)
-
-[//]: # (configuration:)
-
-[//]: # ()
-
-[//]: # (* **No GPL Components:** Built without `--enable-gpl`. The underlying FFmpeg library remains under)
-
-[//]: # (  the more relaxed **LGPL v3.0**.)
-
-[//]: # (* **No Patent Encumbrances:** Built without external video encoders like `libx264` or `libx265`,)
-
-[//]: # (  entirely avoiding MPEG-LA software patent distributions.)
-
-[//]: # ()
-
-[//]: # (**Recommended build command:**)
-
-[//]: # ()
-
-[//]: # (`./android.sh --disable-arm-v7a --disable-x86 --disable-x86-64`)
+`./android.sh --disable-arm-v7a --disable-x86 --disable-x86-64`
